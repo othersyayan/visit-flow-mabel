@@ -1,4 +1,5 @@
 import { NestFactory } from '@nestjs/core';
+import { ConfigService } from '@nestjs/config';
 import { ValidationPipe, VersioningType } from '@nestjs/common';
 
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
@@ -6,16 +7,21 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import * as bodyParser from 'body-parser';
 
 import { AppModule } from './app.module';
+import { EnvConfig } from './config/env.validation';
+import { HttpExceptionFilter } from './common/filters/http-execption.filter';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  const configService = app.get<ConfigService<EnvConfig, true>>(ConfigService);
 
   app.use(bodyParser.json({ limit: '50mb' }));
   app.use(bodyParser.urlencoded({ limit: '50mb', extended: true }));
 
+  app.useGlobalFilters(new HttpExceptionFilter());
+
   app.enableCors({
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
-    origin: process.env.CORS_ORIGIN || 'http://localhost:3000',
+    origin: configService.get('CORS_ORIGIN', { infer: true }),
     credentials: true,
   });
 
@@ -31,7 +37,9 @@ async function bootstrap() {
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('Visit Flow API')
-    .setDescription('API Prototype Manajemen Kunjungan Lapangan (Auth, Entities, Activities)')
+    .setDescription(
+      'API Prototype Manajemen Kunjungan Lapangan (Auth, Entities, Activities)',
+    )
     .setVersion('1.0')
     .addBearerAuth(
       {
@@ -47,7 +55,7 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, swaggerConfig);
   SwaggerModule.setup('docs', app, document);
 
-  const port = Number(process.env.PORT) || 3030;
+  const port = configService.get('PORT', { infer: true });
   await app.listen(port);
 }
 bootstrap();
