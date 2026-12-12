@@ -4,8 +4,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 
 import { EnvConfig, envsConfig } from './config/env.validation';
 
-import { AppService } from './app.service';
-import { AppController } from './app.controller';
+import { AuthModule } from './modules/auth/auth.module';
 
 @Module({
   imports: [
@@ -19,8 +18,7 @@ import { AppController } from './app.controller';
         uri: configService.get('MONGODB_URI', { infer: true }),
       }),
     }),
+    AuthModule,
   ],
-  controllers: [AppController],
-  providers: [AppService],
 })
 export class AppModule {}
