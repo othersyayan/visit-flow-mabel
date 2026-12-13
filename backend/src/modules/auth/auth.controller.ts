@@ -9,8 +9,7 @@ import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
 
 import { AuthService } from './auth.service';
 
-import { LoginRequestDto } from './dto/login-request.dto';
-import { LoginResponseDto } from './dto/login-response.dto';
+import { LoginRequestDto, LoginResponseDto } from './dto';
 
 @ApiTags('Auth')
 @Controller({ path: 'auth', version: '1' })

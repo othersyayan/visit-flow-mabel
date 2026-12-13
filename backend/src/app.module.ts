@@ -5,6 +5,8 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { EnvConfig, envsConfig } from './config/env.validation';
 
 import { AuthModule } from './modules/auth/auth.module';
+import { EntitiesModule } from './modules/entities/entities.module';
+import { ActivitiesModule } from './modules/activities/activities.module';
 
 @Module({
   imports: [
@@ -19,6 +21,8 @@ import { AuthModule } from './modules/auth/auth.module';
       }),
     }),
     AuthModule,
+    EntitiesModule,
+    ActivitiesModule,
   ],
 })
 export class AppModule {}

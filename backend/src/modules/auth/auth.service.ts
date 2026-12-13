@@ -5,31 +5,27 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 
 import * as bcrypt from 'bcryptjs';
 
-import { LoginRequestDto } from './dto/login-request.dto';
-import { User, UserDocument } from './schema/user.schema';
-import { LoginResponseDto } from './dto/login-response.dto';
+import { LoginRequestDto, LoginResponseDto } from './dto';
+import { Users, UsersDocument } from './schema/user.schema';
 
 @Injectable()
 export class AuthService {
   constructor(
-    @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
+    @InjectModel(Users.name) private readonly userModel: Model<UsersDocument>,
     private readonly jwtService: JwtService,
   ) {}
 
   async login(dto: LoginRequestDto): Promise<LoginResponseDto> {
-    const email = dto.email.trim().toLowerCase();
+    const { email, password } = dto;
     const user = await this.userModel.findOne({ email }).lean();
 
     if (!user) {
-      throw new UnauthorizedException('Email atau password salah');
+      throw new UnauthorizedException('Email tidak terdaftar!');
     }
 
-    const isPasswordValid = await bcrypt.compare(
-      dto.password,
-      user.passwordHash,
-    );
+    const isPasswordValid = await bcrypt.compare(password, user.passwordHash);
     if (!isPasswordValid) {
-      throw new UnauthorizedException('Email atau password salah');
+      throw new UnauthorizedException('Password salah!');
     }
 
     const payload = {
