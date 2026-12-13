@@ -126,8 +126,15 @@ export class ActivitiesService {
     });
 
     return {
-      ...created,
       id: String(created._id),
+      entityId: created.entityId,
+      entityName: created.entityName,
+      entityType: created.entityType,
+      region: created.region,
+      segment: created.segment,
+      visitDate: created.visitDate,
+      salesName: created.salesName,
+      status: created.status ?? 'NOT_VISITED',
     };
   }
 

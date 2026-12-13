@@ -8,25 +8,31 @@ export type ActivitiesStatus = 'NOT_VISITED' | 'VISITED';
 
 @Schema({ timestamps: true })
 export class Activities {
-  @Prop({ required: true, trim: true, index: true })
+  @Prop({ type: String, required: true, trim: true, index: true })
   entityId: string;
 
-  @Prop({ required: true, trim: true, index: true })
+  @Prop({ type: String, required: true, trim: true, index: true })
   entityName: string;
 
-  @Prop({ required: true, trim: true })
+  @Prop({ type: String, required: true, trim: true })
   entityType: string;
 
-  @Prop({ required: true, trim: true })
+  @Prop({ type: String, required: true, trim: true })
   region: string;
 
-  @Prop({ required: true, enum: ['B2G', 'B2B'], index: true })
+  @Prop({ type: String, required: true, enum: ['B2G', 'B2B'], index: true })
   segment: SegmentType;
 
-  @Prop({ required: true, match: /^\d{4}-\d{2}-\d{2}$/, index: true })
+  @Prop({
+    type: String,
+    required: true,
+    match: /^\d{4}-\d{2}-\d{2}$/,
+    index: true,
+  })
   visitDate: string;
 
   @Prop({
+    type: String,
     required: true,
     enum: ['NOT_VISITED', 'VISITED'],
     default: 'NOT_VISITED',
@@ -34,7 +40,7 @@ export class Activities {
   })
   status: ActivitiesStatus;
 
-  @Prop({ required: true, trim: true })
+  @Prop({ type: String, required: true, trim: true })
   salesName: string;
 }
 
