@@ -1,98 +1,105 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Visit Flow — Backend API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+REST API untuk aplikasi **Visit Flow** (manajemen rencana dan catatan kunjungan lapangan B2G & B2B), dibangun menggunakan **NestJS** dan **MongoDB (Mongoose)**.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+---
 
-## Description
+## Cara Menjalankan Backend
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
-
-## Project setup
+### 1. Instalasi & Konfigurasi Environment
 
 ```bash
-$ npm install
+cd backend
+npm install
+cp .env.example .env
 ```
 
-## Compile and run the project
+Isi variabel pada `.env`:
+- `PORT`: Port server (default `3030`)
+- `MONGODB_URI`: Connection string MongoDB (contoh: `mongodb://localhost:27017/visit-flow`)
+- `JWT_SECRET`: Secret JWT minimal 12 karakter
+- `JWT_EXPIRES_IN`: Durasi token (default `1d`)
+- `CORS_ORIGIN`: Origin frontend (default `http://localhost:3000`)
+
+### 2. Seed Data Fiktif & Menjalankan Server
 
 ```bash
-# development
-$ npm run start
+# Isi database dengan data fiktif & akun demo
+npm run db:seed
 
-# watch mode
-$ npm run start:dev
+# Mode development (watch)
+npm run start:dev
 
-# production mode
-$ npm run start:prod
+# Mode production
+npm run build
+npm run start:prod
 ```
 
-## Run tests
+Swagger API documentation dapat diakses di `http://localhost:3030/docs`.
+
+---
+
+## Menjalankan Pengujian (Unit & E2E)
 
 ```bash
-# unit tests
-$ npm run test
+# Unit test (ActivitiesService & EntitiesService)
+npm test
 
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+# End-to-End test (alur HTTP lengkap: ValidationPipe, HttpExceptionFilter, JwtAuthGuard)
+npm run test:e2e
 ```
 
-## Deployment
+---
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+## Akun Demo & Autentikasi
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+Endpoint `/v1/entities` dan `/v1/activities` diproteksi oleh `JwtAuthGuard`. Request tanpa token JWT yang valid pada header `Authorization: Bearer <accessToken>` akan ditolak dengan status `401 Unauthorized`.
 
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
+- **Login endpoint**: `POST /v1/auth/login`
+- **Email demo**: `sales.demo@visitflow.local`
+- **Password demo**: `VisitFlow#2026`
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+---
 
-## Resources
+## Data Seed Fiktif
 
-Check out a few resources that may come in handy when working with NestJS:
+Script [src/seed/seed.ts](file:///Users/vokraf/Desktop/others/exanga/code/project/visit-flow-mabel/backend/src/seed/seed.ts) menghasilkan:
+- **1 User Demo**: `sales.demo@visitflow.local` (`role: FIELD_SALES`, password di-hash dengan `bcryptjs`).
+- **40 Master Entities** (`ent-001` – `ent-040`): gabungan `B2G` (`Instansi`) dan `B2B` (`Perusahaan`).
+- **122 Activities**: 120 data kunjungan fiktif + 2 data historis (`ent-hist-001`, `ent-hist-002`) untuk menguji fallback entitas dari riwayat kunjungan.
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+---
 
-## Support
+## Alasan Pemilihan Library & Tech Stack
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+- **NestJS (`@nestjs/common`, `@nestjs/core`)**: Arsitektur modular yang terstruktur (`auth`, `entities`, `activities`) dengan dependency injection bawaan sehingga mudah diuji.
+- **Mongoose (`@nestjs/mongoose`, `mongoose`)**: ODM untuk MongoDB yang memudahkan definisi schema, validasi tipe, dan query `.lean()` yang ringan.
+- **Passport JWT (`@nestjs/passport`, `passport-jwt`, `@nestjs/jwt`)**: Autentikasi stateless berbasis Bearer token yang ringkas dan standar industri.
+- **bcryptjs**: Hashing password aman tanpa ketergantungan native C++ binding.
+- **class-validator & class-transformer**: Validasi DTO otomatis melalui global `ValidationPipe`.
+- **Zod**: Validasi environment variables saat startup (`src/config/env.validation.ts`).
+- **@nestjs/swagger**: Dokumentasi API interaktif otomatis di `/docs`.
 
-## Stay in touch
+---
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+## Keputusan Teknis & Batasan
 
-## License
+### Keputusan Teknis
+- **URI Versioning (`/v1`)**: Semua controller menggunakan `version: '1'` sehingga route berada di `/v1/auth/login`, `/v1/entities`, dan `/v1/activities`.
+- **Global Pipeline**: `ValidationPipe` (`whitelist`, `forbidNonWhitelisted`, `transform`) dan `HttpExceptionFilter` memastikan input invalid dan error selalu mengembalikan format JSON yang konsisten.
+- **Entity Snapshot**: Dokumen `activities` menyimpan salinan `entityName`, `entityType`, dan `region` saat dibuat agar catatan historis tetap akurat.
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+### Batasan yang Diketahui
+- Belum ada refresh token atau endpoint logout/revoke token di sisi server.
+- Filter & pagination pada `ActivitiesService.findAll` mengambil data terfilter lalu menghitung `summary` dan memotong halaman (`slice`) di memory; untuk data berskala besar perlu migrasi ke MongoDB Aggregation (`$facet`).
+- E2E test (`test/visit-flow.e2e-spec.ts`) menggunakan mock Mongoose model in-memory agar tidak bergantung pada instance MongoDB saat CI/testing.
+
+---
+
+## Penggunaan AI
+
+- **Estimasi porsi AI di backend**: Sekitar **30–35%** (berfokus pada pengujian otomatis).
+- **Bagian yang menggunakan AI**:
+  - **Unit Tests**: `ActivitiesService` (`src/modules/activities/activities.service.spec.ts`) dan `EntitiesService` (`src/modules/entities/entities.service.spec.ts`).
+  - **E2E Tests**: Pengujian alur HTTP utuh (`test/visit-flow.e2e-spec.ts`) untuk `ValidationPipe`, `HttpExceptionFilter`, `JwtAuthGuard`, dan verifikasi status code `200`, `201`, `400`, `401`, `404`.
+  - **Dokumentasi**: Penyusunan `README.md`.

@@ -1,36 +1,75 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Visit Flow — Frontend Dashboard
 
-## Getting Started
+Aplikasi web dashboard untuk mengelola rencana dan catatan kunjungan lapangan (*field sales*) segmen **B2G** dan **B2B**, dibangun menggunakan **Next.js (App Router)**, **React**, **TanStack React Query**, dan **shadcn/ui**.
 
-First, run the development server:
+---
+
+## Cara Menjalankan Frontend
+
+### Prasyarat
+- Backend API sudah berjalan di `http://localhost:3030` (lihat [backend/README.md](../backend/README.md)).
+
+### Langkah Menjalankan
+
+```bash
+cd frontend
+npm install
+cp .env.example .env
+```
+
+Pastikan `.env` mengarah ke URL backend:
+
+```env
+NEXT_PUBLIC_API_URL=http://localhost:3030
+```
+
+Jalankan server development:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buka `http://localhost:3000` di browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Untuk build production:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm run start
+```
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
+## Petunjuk Akun Demo
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Aplikasi mewajibkan autentikasi sebelum menampilkan dashboard. Token JWT disimpan oleh client dan dikirimkan pada setiap request ke backend (`Authorization: Bearer <token>`), sehingga endpoint backend tidak dapat dimanipulasi langsung lewat URL.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Gunakan akun demo berikut (hasil `npm run db:seed` di backend):
+- **Email**: `sales.demo@visitflow.local`
+- **Password**: `VisitFlow#2026`
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Alasan Pemilihan Library & Tech Stack
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Next.js 16 (App Router) + React 19 + TypeScript**: Framework React modern dengan struktur file yang rapi dan type-safety penuh dari service API hingga komponen UI.
+- **TanStack React Query (`@tanstack/react-query`)**: Mengelola server state (daftar aktivitas, filter, pagination, daftar entitas) dengan caching otomatis dan invalidasi query setelah mutasi (`create` / `update status`).
+- **Tailwind CSS v4 + shadcn/ui (`radix-ui`, `class-variance-authority`, `lucide-react`)**: Membangun komponen UI (tabel, dialog, badge, select, card) secara cepat, konsisten, dan aksesibel.
+
+---
+
+## Keputusan Teknis & Batasan
+
+### Keputusan Teknis
+- **Pemisahan Layer (`services/` vs `hooks/` vs `components/`)**: Pemanggilan HTTP dipusatkan di `services/`, integrasi React Query di `hooks/`, dan tampilan di `components/` agar kode mudah dirawat.
+- **Filter & Pagination Terintegrasi URL/State**: Perubahan filter (`segment`, `status`, `from`, `to`, `search`) langsung memicu refetch aktivitas beserta ringkasan (`summary`) dari backend.
+
+### Batasan yang Diketahui
+- Penyimpanan sesi/token masih berfokus pada skenario prototype (tanpa mekanisme silent refresh token).
+- Belum terdapat unit/E2E test khusus di sisi frontend (cakupan automated test saat ini difokuskan pada unit & E2E test di backend).
+
+---
+
+## Penggunaan AI
+
+- **Estimasi porsi AI di frontend**: Minimal (~**5–10%**, sebatas bantuan perapihan dokumentasi `README.md` dan boilerplate UI). Sebagian besar penggunaan AI pada repo ini berada di bagian **Unit & E2E test backend**.
