@@ -1,12 +1,48 @@
 'use client';
 
-import { useAuth } from '@/hooks/use-auth';
+import { useState } from 'react';
 
-import { LoginCard } from '@/components/auth/login-card';
+import { useAuth } from '@/hooks/use-auth';
+import { useActivities } from '@/hooks/use-activities';
+
 import { Button } from '@/components/ui/button';
+import { LoginCard } from '@/components/auth/login-card';
+
+import {
+  SummaryCards,
+  ActivitiesTable,
+  ActivityFiltersBar,
+  CreateActivityDialog,
+} from '@/components/dashboard';
+
+import { RefreshCw } from 'lucide-react';
+
+import type { ActivityFilters } from '@/types';
+
+const INITIAL_FILTERS: ActivityFilters = {
+  to: '',
+  from: '',
+  status: '',
+  search: '',
+  segment: '',
+};
 
 export default function VisitFlowPage() {
-  const { user, isAuthenticated, logout } = useAuth();
+  const { user, isAuthenticated, logout, hydrated } = useAuth();
+  const [filters, setFilters] = useState<ActivityFilters>(INITIAL_FILTERS);
+
+  const { data, isLoading, error, refetch, isRefetching } = useActivities(
+    filters,
+    isAuthenticated,
+  );
+
+  if (!hydrated) {
+    return (
+      <main className="mx-auto max-w-6xl p-6 text-sm text-muted-foreground">
+        Memuat aplikasi...
+      </main>
+    );
+  }
 
   if (!isAuthenticated) {
     return (
@@ -17,7 +53,7 @@ export default function VisitFlowPage() {
   }
 
   return (
-    <main className="mx-auto max-w-6xl space-y-6 p-6">
+    <main className="mx-auto w-full md:max-w-5xl space-y-6 p-6">
       <header className="flex flex-wrap items-center justify-between gap-4 border-b pb-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Visit Flow</h1>
@@ -26,7 +62,7 @@ export default function VisitFlowPage() {
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <span className="text-sm text-muted-foreground">
+          <span className="hidden text-sm text-muted-foreground sm:inline">
             {user?.name ?? user?.email}
           </span>
           <Button variant="outline" size="sm" onClick={logout}>
@@ -34,6 +70,37 @@ export default function VisitFlowPage() {
           </Button>
         </div>
       </header>
+
+      <div className="flex flex-row items-center gap-3 justify-end-safe">
+        <CreateActivityDialog defaultSalesName={user?.name} />
+        <Button variant="ghost" size="icon-lg" onClick={() => refetch()}>
+          <RefreshCw />
+        </Button>
+      </div>
+
+      <SummaryCards
+        summary={data?.summary ?? { total: 0, visited: 0, notVisited: 0 }}
+        isLoading={isLoading || isRefetching}
+      />
+
+      <ActivityFiltersBar
+        filters={filters}
+        onChange={setFilters}
+        onReset={() => setFilters(INITIAL_FILTERS)}
+      />
+
+      {error && (
+        <div className="rounded-lg border border-red-300 bg-red-50 p-4 text-sm text-red-700">
+          {error instanceof Error
+            ? error.message
+            : 'Gagal memuat data aktivitas.'}
+        </div>
+      )}
+
+      <ActivitiesTable
+        items={data?.items ?? []}
+        isLoading={isLoading || isRefetching}
+      />
     </main>
   );
 }

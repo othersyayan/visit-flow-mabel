@@ -24,7 +24,7 @@ export interface EntityOption {
 }
 
 export interface ActivityItem {
-  id: string;
+  _id: string;
   entityId: string;
   entityName: string;
   entityType: string;
