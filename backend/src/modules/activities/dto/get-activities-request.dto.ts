@@ -1,8 +1,17 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsIn, IsOptional, IsString, Matches } from 'class-validator';
+import {
+  IsIn,
+  IsInt,
+  IsOptional,
+  IsString,
+  Matches,
+  Max,
+  Min,
+} from 'class-validator';
 
 import type { ActivitiesStatus } from '../schema/activities.schema';
 import type { SegmentType } from '../../entities/schema/entities.schema';
+import { Type } from 'class-transformer';
 
 export class GetActivitiesRequestDto {
   @ApiPropertyOptional({ enum: ['B2G', 'B2B'], example: 'B2G' })
@@ -44,4 +53,23 @@ export class GetActivitiesRequestDto {
   @IsOptional()
   @IsString()
   search?: string;
+
+  @ApiPropertyOptional({
+    example: 1,
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  page?: number = 1;
+
+  @ApiPropertyOptional({
+    example: 5,
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  limit?: number = 5;
 }

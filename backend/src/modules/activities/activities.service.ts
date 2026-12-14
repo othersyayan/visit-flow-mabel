@@ -30,6 +30,9 @@ export class ActivitiesService {
     query: GetActivitiesRequestDto,
   ): Promise<GetActivitiesResponseDto> {
     const { from, to, segment, status, search } = query;
+    const page = Math.max(1, query.page ?? 1);
+    const limit = Math.min(100, Math.max(1, query.limit ?? 5));
+    const skip = (page - 1) * limit;
 
     if (from && to && from > to) {
       throw new BadRequestException(
@@ -66,17 +69,28 @@ export class ActivitiesService {
       .sort({ visitDate: 1, createdAt: -1 })
       .lean();
 
-    const summary = items.reduce(
-      (acc, item) => {
-        acc.total += 1;
-        if (item.status === 'VISITED') acc.visited += 1;
-        if (item.status === 'NOT_VISITED') acc.notVisited += 1;
-        return acc;
-      },
-      { total: 0, visited: 0, notVisited: 0 },
-    );
+    const summary = {
+      total: items.length,
+      visited: items.filter((row) => row.status === 'VISITED').length,
+      notVisited: items.filter((row) => row.status === 'NOT_VISITED').length,
+    };
 
-    return { items, summary };
+    const paginatedRows = items.slice(skip, skip + limit);
+    const totalItems = items.length;
+    const totalPages = totalItems === 0 ? 1 : Math.ceil(totalItems / limit);
+
+    return {
+      items: paginatedRows.map((row) => ({ ...row, id: String(row._id) })),
+      summary,
+      pagination: {
+        page,
+        limit,
+        totalItems,
+        totalPages,
+        hasNextPage: page < totalPages,
+        hasPrevPage: page > 1,
+      },
+    };
   }
 
   async create(

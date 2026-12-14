@@ -43,10 +43,33 @@ export class ActivitySummaryResponseDto {
   notVisited: number;
 }
 
+export class PaginationResponseDto {
+  @ApiProperty({ example: 1 })
+  page: number;
+
+  @ApiProperty({ example: 5 })
+  limit: number;
+
+  @ApiProperty({ example: 10 })
+  totalItems: number;
+
+  @ApiProperty({ example: 10 })
+  totalPages: number;
+
+  @ApiProperty({ example: true })
+  hasNextPage: boolean;
+
+  @ApiProperty({ example: false })
+  hasPrevPage: boolean;
+}
+
 export class GetActivitiesResponseDto {
   @ApiProperty({ type: [ActivityItemResponseDto] })
   items: ActivityItemResponseDto[];
 
   @ApiProperty({ type: ActivitySummaryResponseDto })
   summary: ActivitySummaryResponseDto;
+
+  @ApiProperty({ type: PaginationResponseDto })
+  pagination: PaginationResponseDto;
 }
