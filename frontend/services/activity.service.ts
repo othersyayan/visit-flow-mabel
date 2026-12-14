@@ -15,6 +15,8 @@ export const activityService = {
     if (filters.from) query.set('from', filters.from);
     if (filters.to) query.set('to', filters.to);
     if (filters.search?.trim()) query.set('search', filters.search.trim());
+    query.set('page', String(filters.page ?? 1));
+    query.set('limit', String(filters.limit ?? 5));
 
     const qs = query.toString();
     return apiRequest<ActivityListResponse>(

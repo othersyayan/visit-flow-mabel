@@ -12,19 +12,31 @@ import {
   SummaryCards,
   ActivitiesTable,
   ActivityFiltersBar,
+  ActivitiesPagination,
   CreateActivityDialog,
 } from '@/components/dashboard';
 
 import { RefreshCw } from 'lucide-react';
 
-import type { ActivityFilters } from '@/types';
+import type { ActivityFilters, PaginationMeta } from '@/types';
 
 const INITIAL_FILTERS: ActivityFilters = {
-  to: '',
-  from: '',
-  status: '',
-  search: '',
   segment: '',
+  status: '',
+  from: '',
+  to: '',
+  search: '',
+  page: 1,
+  limit: 5,
+};
+
+const INITIAL_PAGINATION: PaginationMeta = {
+  page: 1,
+  limit: 5,
+  totalItems: 0,
+  totalPages: 0,
+  hasNextPage: false,
+  hasPrevPage: false,
 };
 
 export default function VisitFlowPage() {
@@ -100,6 +112,14 @@ export default function VisitFlowPage() {
       <ActivitiesTable
         items={data?.items ?? []}
         isLoading={isLoading || isRefetching}
+      />
+
+      <ActivitiesPagination
+        pagination={data?.pagination ?? INITIAL_PAGINATION}
+        onPageChange={(num) => setFilters((prev) => ({ ...prev, page: num }))}
+        onLimitChange={(num) =>
+          setFilters((prev) => ({ ...prev, limit: num, page: 1 }))
+        }
       />
     </main>
   );

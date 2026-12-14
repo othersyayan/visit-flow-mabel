@@ -1,7 +1,12 @@
 'use client';
 
 import { activityService } from '@/services/activity.service';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  useQuery,
+  useMutation,
+  useQueryClient,
+  keepPreviousData,
+} from '@tanstack/react-query';
 
 import type {
   ActivityStatus,
@@ -14,6 +19,7 @@ export function useActivities(filters: ActivityFilters, enabled = true) {
     queryKey: ['activities', filters],
     queryFn: () => activityService.list(filters),
     enabled,
+    placeholderData: keepPreviousData,
   });
 }
 

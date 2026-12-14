@@ -24,7 +24,7 @@ export interface EntityOption {
 }
 
 export interface ActivityItem {
-  _id: string;
+  id: string;
   entityId: string;
   entityName: string;
   entityType: string;
@@ -41,9 +41,19 @@ export interface ActivitySummary {
   notVisited: number;
 }
 
+export interface PaginationMeta {
+  page: number;
+  limit: number;
+  totalItems: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPrevPage: boolean;
+}
+
 export interface ActivityListResponse {
   items: ActivityItem[];
   summary: ActivitySummary;
+  pagination: PaginationMeta;
 }
 
 export interface ActivityFilters {
@@ -52,6 +62,8 @@ export interface ActivityFilters {
   from?: string;
   to?: string;
   search?: string;
+  page?: number;
+  limit?: number;
 }
 
 export interface CreateActivityPayload {

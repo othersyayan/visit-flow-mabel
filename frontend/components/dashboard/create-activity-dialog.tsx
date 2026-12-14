@@ -122,6 +122,7 @@ export const CreateActivityDialog = ({
                   setSegment(value as SegmentType);
                   setEntityId('');
                 }}
+                disabled={createMutation.isPending}
               >
                 <SelectTrigger id="dialog-segment" className="w-full">
                   <SelectValue placeholder="Pilih segmen" />
@@ -143,6 +144,7 @@ export const CreateActivityDialog = ({
                 value={visitDate}
                 onChange={(e) => setVisitDate(e.target.value)}
                 required
+                disabled={createMutation.isPending}
               />
             </div>
           </div>
@@ -159,7 +161,7 @@ export const CreateActivityDialog = ({
             <Select
               value={entityId}
               onValueChange={setEntityId}
-              disabled={isLoadingEntities}
+              disabled={isLoadingEntities || createMutation.isPending}
             >
               <SelectTrigger id="dialog-entity-select" className="w-full">
                 <SelectValue
@@ -198,6 +200,7 @@ export const CreateActivityDialog = ({
               value={salesName}
               onChange={(e) => setSalesName(e.target.value)}
               required
+              disabled={createMutation.isPending}
             />
           </div>
 

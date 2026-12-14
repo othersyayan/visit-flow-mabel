@@ -27,7 +27,7 @@ export function ActivitiesTable({ items, isLoading }: ActivitiesTableProps) {
   const handleToggleStatus = (item: ActivityItem) => {
     const nextStatus: ActivityStatus =
       item.status === 'VISITED' ? 'NOT_VISITED' : 'VISITED';
-    updateStatusMutation.mutate({ id: item._id, status: nextStatus });
+    updateStatusMutation.mutate({ id: item.id, status: nextStatus });
   };
 
   if (isLoading) {
@@ -51,7 +51,7 @@ export function ActivitiesTable({ items, isLoading }: ActivitiesTableProps) {
   }
 
   return (
-    <Card>
+    <Card className="mb-2">
       <CardContent className="p-0">
         <Table>
           <TableHeader>
@@ -62,12 +62,12 @@ export function ActivitiesTable({ items, isLoading }: ActivitiesTableProps) {
               <TableHead>Wilayah</TableHead>
               <TableHead>Sales</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead className="text-right">Aksi</TableHead>
+              <TableHead className="text-center">Aksi</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {items.map((item) => (
-              <TableRow key={item._id}>
+              <TableRow key={item.id}>
                 <TableCell className="whitespace-nowrap font-mono text-xs">
                   {item.visitDate}
                 </TableCell>
